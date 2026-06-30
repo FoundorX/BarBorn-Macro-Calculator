@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarBorn | Macro Calculator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23D4A017'/%3E%3Ctext x='50' y='74' font-size='64' font-family='Arial Black' font-weight='900' fill='%23000' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:            #080808;
+      --surface:       #131313;
+      --surface-2:     #1c1c1c;
+      --surface-3:     #242424;
+      --border:        #2c2c2c;
+      --border-light:  #383838;
+      --gold:          #D4A017;
+      --gold-dim:      rgba(212,160,23,0.12);
+      --ember:         #E8920A;
+      --text:          #F0F0F0;
+      --text-muted:    #808080;
+      --text-dim:      #555;
+      --protein-clr:   #E8920A;
+      --carbs-clr:     #D4A017;
+      --fat-clr:       #9CA3AF;
+      --green:         #4ADE80;
+      --radius:        14px;
+      --radius-sm:     8px;
+      --radius-xs:     5px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── HEADER ─────────────────────────────────────── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 60px;
+      background: rgba(8,8,8,0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.75rem;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: var(--text);
+    }
+    .logo em { color: var(--gold); font-style: normal; }
+
+    .header-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ─── HERO ───────────────────────────────────────── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      padding: 5rem 1.5rem 3.5rem;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212,160,23,0.10) 0%, transparent 70%),
+        radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px;
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(212,160,23,0.3);
+      padding: 0.35rem 0.9rem;
+      border-radius: 100px;
+      margin-bottom: 1.75rem;
+    }
+    .hero-chip::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 9vw, 6.5rem);
+      line-height: 0.92;
+      letter-spacing: 0.025em;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--gold);
+      display: block;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 440px;
+      margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+
+    .hero-scroll {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .hero-scroll:hover { color: var(--gold); }
+    .hero-scroll svg { animation: bounce 1.8s ease infinite; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(5px); }
+    }
+
+    /* ─── LAYOUT ─────────────────────────────────────── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.25rem 5rem;
+    }
+
+    /* ─── CARD BASE ──────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ─── SECTION LABEL ──────────────────────────────── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 1.25rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── FORM GRID ──────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .form-group label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ─── INPUTS ─────────────────────────────────────── */
+    .input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.7rem 0.9rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.18s;
+      appearance: none;
+    }
+    .input:focus { border-color: var(--gold); }
+    .input::placeholder { color: var(--text-dim); }
+    .input.error { border-color: #EF4444; }
+
+    select.input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23808080' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      padding-right: 2.2rem;
+      cursor: pointer;
+    }
+    select.input option { background: #1c1c1c; }
+
+    /* ─── TOGGLE BUTTON GROUP ────────────────────────── */
+    .toggle-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .toggle-row .input { flex: 1; }
+
+    .toggle-group {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .toggle-group button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0 0.7rem;
+      letter-spacing: 0.06em;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .toggle-group button.active {
+      background: var(--gold);
+      color: #000;
+    }
+
+    /* ─── SEX SELECTOR ───────────────────────────────── */
+    .sex-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .sex-group button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.7rem 1rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sex-group button.active {
+      background: var(--gold);
+      color: #000;
+    }
+
+    /* Height ft/in inputs */
+    .ft-in-row {
+      display: none;
+      gap: 0.4rem;
+      flex: 1;
+    }
+    .ft-in-row.visible { display: flex; }
+    .ft-in-row .input { min-width: 0; }
+
+    /* ─── GOAL CARDS ─────────────────────────────────── */
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .goal-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .goal-card:hover { border-color: rgba(212,160,23,0.35); }
+    .goal-card.active {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .goal-arrow {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--text-dim);
+      line-height: 1;
+      margin-bottom: 0.4rem;
+      transition: color 0.15s;
+    }
+    .goal-card.active .goal-arrow { color: var(--gold); }
+
+    .goal-name {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.2rem;
+      transition: color 0.15s;
+    }
+    .goal-card.active .goal-name { color: var(--gold); }
+
+    .goal-desc {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      line-height: 1.3;
+    }
+
+    /* ─── CALCULATE BUTTON ───────────────────────────── */
+    .calc-btn {
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--ember) 100%);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #000;
+      cursor: pointer;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.12em;
+      transition: opacity 0.18s, transform 0.1s;
+      position: relative;
+      overflow: hidden;
+    }
+    .calc-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(255,255,255,0.12), transparent);
+      pointer-events: none;
+    }
+    .calc-btn:hover { opacity: 0.9; }
+    .calc-btn:active { transform: scale(0.985); }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-5px); }
+      40%      { transform: translateX(5px); }
+      60%      { transform: translateX(-4px); }
+      80%      { transform: translateX(4px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+
+    /* ─── RESULTS ────────────────────────────────────── */
+    .results {
+      display: none;
+    }
+    .results.visible {
+      display: block;
+      animation: fadeUp 0.45s cubic-bezier(0.22,1,0.36,1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── STAT CARDS ─────────────────────────────────── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.25rem;
+      text-align: center;
+    }
+    .stat-card.highlight { border-top-color: var(--gold); }
+
+    .stat-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      line-height: 1;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+    .stat-card.highlight .stat-value { color: var(--ember); }
+    .stat-sub {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    /* ─── MAIN CHART CARD ────────────────────────────── */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    /* Donut */
+    .donut-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: 180px;
+      height: 180px;
+    }
+    .donut-wrap svg { display: block; }
+    .donut-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.1rem;
+      line-height: 1;
+      color: var(--text);
+    }
+    .donut-unit {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Macro legend */
+    .macro-legend { flex: 1; min-width: 0; }
+
+    .macro-row {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .macro-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .macro-row:first-child { padding-top: 0; }
+
+    .macro-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .macro-info { flex: 1; min-width: 0; }
+    .macro-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+    }
+    .macro-bar-track {
+      height: 3px;
+      background: var(--surface-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .macro-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.65s cubic-bezier(0.22,1,0.36,1);
+    }
+
+    .macro-values { text-align: right; flex-shrink: 0; }
+    .macro-g {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .macro-kcal {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+    .macro-pct {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    /* ─── MEAL PLAN ──────────────────────────────────── */
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .meal-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .meal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.06em;
+    }
+    .meal-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      max-width: 360px;
+    }
+
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    thead th {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      padding: 0 0.75rem 0.6rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    thead th:first-child { text-align: left; }
+
+    tbody td {
+      padding: 0.85rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    tbody td:first-child {
+      text-align: left;
+      color: var(--text);
+      white-space: normal;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255,255,255,0.018); }
+
+    .cat-badge {
+      display: inline-block;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.45rem;
+      border-radius: 100px;
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+    .cat-protein { background: rgba(232,146,10,0.15);  color: var(--ember); }
+    .cat-carbs   { background: rgba(212,160,23,0.15);  color: var(--gold); }
+    .cat-fat     { background: rgba(156,163,175,0.15); color: #9CA3AF; }
+    .cat-veg     { background: rgba(74,222,128,0.15);  color: var(--green); }
+    .cat-fruit   { background: rgba(234,179,8,0.15);   color: #EAB308; }
+
+    .total-row td {
+      border-top: 1px solid var(--border);
+      border-bottom: none !important;
+      font-weight: 700;
+      color: var(--text) !important;
+      padding-top: 1rem;
+    }
+    .total-row td:first-child { color: var(--gold) !important; }
+
+    /* ─── 4-MEAL PLAN LAYOUT ────────────────────────── */
+    .meal-plan-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .mps-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .mps-total {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      color: var(--ember);
+      white-space: nowrap;
+      padding-top: 0.15rem;
+    }
+
+    .meal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .smeal-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .smeal-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+
+    .smeal-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: var(--text-dim);
+      flex-shrink: 0;
+      padding-top: 0.05rem;
+    }
+
+    .smeal-info { flex: 1; min-width: 0; }
+
+    .smeal-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.07em;
+      line-height: 1.1;
+    }
+
+    .smeal-desc {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .smeal-kcal {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.05rem;
+      color: var(--gold);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .smeal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .smeal-table td {
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: middle;
+    }
+    .smeal-table tbody tr:last-child td { border-bottom: none; }
+    .smeal-table td:first-child { color: var(--text); }
+    .smeal-table td:last-child {
+      text-align: right;
+      white-space: nowrap;
+      padding-left: 0.5rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .smeal-macro-bar {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .smeal-pill {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 100px;
+      letter-spacing: 0.06em;
+    }
+    .smeal-pill.protein { background: rgba(232,146,10,0.15); color: var(--ember); }
+    .smeal-pill.carbs   { background: rgba(212,160,23,0.15);  color: var(--gold); }
+    .smeal-pill.fat     { background: rgba(156,163,175,0.15); color: #9CA3AF; }
+
+    .mps-day-total {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      padding-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .mdt-chip {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0.25rem 0.7rem;
+      background: var(--surface-3);
+      border-radius: 100px;
+    }
+    .mdt-chip span { color: var(--text); }
+
+    @media (max-width: 640px) {
+      .meal-grid { grid-template-columns: 1fr; }
+      .meal-plan-section { padding: 1.25rem; }
+    }
+
+    /* ─── DISCLAIMER ─────────────────────────────────── */
+    .disclaimer {
+      background: rgba(212,160,23,0.04);
+      border: 1px solid rgba(212,160,23,0.14);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1.1rem;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+    .footer-sub {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-top: 0.35rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────── */
+    @media (max-width: 640px) {
+      header { padding: 0 1rem; }
+      .hero { padding: 3.5rem 1rem 2.5rem; }
+      .card { padding: 1.25rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .goal-grid { grid-template-columns: 1fr; }
+      .stat-row { grid-template-columns: 1fr; }
+      .chart-card { flex-direction: column; gap: 1.5rem; padding: 1.25rem; }
+      .donut-wrap { width: 160px; height: 160px; }
+      .meal-card { padding: 1.25rem; }
+    }
+
+    @media (max-width: 400px) {
+      .hero h1 { font-size: 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── HEADER ─────────────────────────────────────────── -->
+<header>
+  <div class="logo">Bar<em>Born</em></div>
+  <div class="header-badge">Macro Calculator</div>
+</header>
+
+<!-- ─── HERO ──────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-chip">Free Nutrition Tool</div>
+  <h1>Fuel Your<em>Potential.</em></h1>
+  <p>Enter your stats and get your exact daily calories, macro targets, and a sample day of eating — all built on real science.</p>
+  <div class="hero-scroll" onclick="document.getElementById('calc-form').scrollIntoView({behavior:'smooth'})">
+    Scroll to start
+    <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+      <path d="M1 1l5 5 5-5" stroke="#555" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ─── CALCULATOR ─────────────────────────────────────── -->
+<main class="container">
+  <div class="card" id="calc-form">
+
+    <!-- Profile -->
+    <div class="section-label">Your Profile</div>
+    <div class="form-grid" style="margin-bottom:1.25rem">
+
+      <div class="form-group">
+        <label>Biological Sex</label>
+        <div class="sex-group">
+          <button id="btn-male"   onclick="setSex('male')"   class="active">Male</button>
+          <button id="btn-female" onclick="setSex('female')">Female</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Age</label>
+        <input id="age" type="number" class="input" placeholder="25" min="13" max="100">
+      </div>
+
+      <div class="form-group">
+        <label>Height</label>
+        <div class="toggle-row">
+          <!-- cm mode -->
+          <input id="height-cm" type="number" class="input" placeholder="175" min="100" max="250" style="flex:1">
+          <!-- ft/in mode (hidden) -->
+          <div class="ft-in-row" id="height-ft-wrap">
+            <input id="height-ft" type="number" class="input" placeholder="5" min="3" max="8">
+            <input id="height-in" type="number" class="input" placeholder="9" min="0" max="11">
+          </div>
+          <div class="toggle-group">
+            <button id="btn-cm" class="active" onclick="setHeightUnit('cm')">cm</button>
+            <button id="btn-ft"                onclick="setHeightUnit('ft')">ft</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Weight</label>
+        <div class="toggle-row">
+          <input id="weight" type="number" class="input" placeholder="75" min="20" max="500" style="flex:1">
+          <div class="toggle-group">
+            <button id="btn-kg" class="active" onclick="setWeightUnit('kg')">kg</button>
+            <button id="btn-lb"                onclick="setWeightUnit('lb')">lb</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Activity & Goal -->
+    <div class="section-label">Activity &amp; Goal</div>
+
+    <div class="form-group" style="margin-bottom:1.25rem">
+      <label>Activity Level</label>
+      <select id="activity" class="input">
+        <option value="1.2">Sedentary — desk job, little or no exercise</option>
+        <option value="1.375">Lightly Active — light exercise 1–3 days/week</option>
+        <option value="1.55" selected>Moderately Active — exercise 3–5 days/week</option>
+        <option value="1.725">Very Active — hard training 6–7 days/week</option>
+        <option value="1.9">Extremely Active — physical job + daily training</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Goal</label>
+      <div class="goal-grid">
+        <div class="goal-card" id="goal-cut" onclick="setGoal('cut')">
+          <div class="goal-arrow">&#8595;</div>
+          <span class="goal-name">Cut</span>
+          <div class="goal-desc">&minus;500 kcal deficit</div>
+        </div>
+        <div class="goal-card active" id="goal-maintain" onclick="setGoal('maintain')">
+          <div class="goal-arrow" style="color:var(--gold)">&#8596;</div>
+          <span class="goal-name" style="color:var(--gold)">Maintain</span>
+          <div class="goal-desc">TDEE calories</div>
+        </div>
+        <div class="goal-card" id="goal-bulk" onclick="setGoal('bulk')">
+          <div class="goal-arrow">&#8593;</div>
+          <span class="goal-name">Bulk</span>
+          <div class="goal-desc">+300 kcal surplus</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" id="calc-btn" onclick="calculate()">
+      Calculate My Macros
+    </button>
+  </div>
+
+  <!-- ─── RESULTS ──────────────────────────────────────── -->
+  <div class="results" id="results">
+
+    <!-- Stat row -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Basal Metabolic Rate</div>
+        <div class="stat-value" id="res-bmr">—</div>
+        <div class="stat-sub">kcal/day at rest</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TDEE</div>
+        <div class="stat-value" id="res-tdee">—</div>
+        <div class="stat-sub">maintenance calories</div>
+      </div>
+      <div class="stat-card highlight">
+        <div class="stat-label">Daily Target</div>
+        <div class="stat-value" id="res-target">—</div>
+        <div class="stat-sub" id="res-goal-sub">your goal calories</div>
+      </div>
+    </div>
+
+    <!-- Chart + Legend -->
+    <div class="chart-card">
+      <div class="donut-wrap">
+        <svg id="donut-svg" viewBox="0 0 180 180" width="180" height="180" aria-hidden="true"></svg>
+        <div class="donut-center">
+          <div class="donut-num" id="donut-num">—</div>
+          <div class="donut-unit">kcal/day</div>
+        </div>
+      </div>
+
+      <div class="macro-legend">
+        <!-- Protein -->
+        <div class="macro-row">
+          <div class="macro-dot" style="background:var(--protein-clr)"></div>
+          <div class="macro-info">
+            <div class="macro-name" style="color:var(--protein-clr)">Protein</div>
+            <div class="macro-bar-track">
+              <div class="macro-bar-fill" id="bar-p" style="background:var(--protein-clr)"></div>
+            </div>
+          </div>
+          <div class="macro-values">
+            <div class="macro-g" id="mg-p">—</div>
+            <div class="macro-kcal" id="mk-p">— kcal</div>
+            <div class="macro-pct" id="mp-p">—%</div>
+          </div>
+        </div>
+        <!-- Carbs -->
+        <div class="macro-row">
+          <div class="macro-dot" style="background:var(--carbs-clr)"></div>
+          <div class="macro-info">
+            <div class="macro-name" style="color:var(--carbs-clr)">Carbs</div>
+            <div class="macro-bar-track">
+              <div class="macro-bar-fill" id="bar-c" style="background:var(--carbs-clr)"></div>
+            </div>
+          </div>
+          <div class="macro-values">
+            <div class="macro-g" id="mg-c">—</div>
+            <div class="macro-kcal" id="mk-c">— kcal</div>
+            <div class="macro-pct" id="mp-c">—%</div>
+          </div>
+        </div>
+        <!-- Fat -->
+        <div class="macro-row">
+          <div class="macro-dot" style="background:var(--fat-clr)"></div>
+          <div class="macro-info">
+            <div class="macro-name" style="color:var(--fat-clr)">Fat</div>
+            <div class="macro-bar-track">
+              <div class="macro-bar-fill" id="bar-f" style="background:var(--fat-clr)"></div>
+            </div>
+          </div>
+          <div class="macro-values">
+            <div class="macro-g" id="mg-f">—</div>
+            <div class="macro-kcal" id="mk-f">— kcal</div>
+            <div class="macro-pct" id="mp-f">—%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meal Plan -->
+    <div class="meal-plan-section">
+      <div class="mps-header">
+        <div>
+          <div class="meal-title">Sample Day of Eating</div>
+          <div class="meal-sub">3 meals + 1 snack, portions scaled from USDA data to hit your daily targets.</div>
+        </div>
+        <div class="mps-total" id="mps-total"></div>
+      </div>
+      <div class="meal-grid" id="meal-grid"></div>
+      <div class="mps-day-total" id="mps-day-total"></div>
+    </div>
+
+    <div class="disclaimer">
+      Results are estimates based on the Mifflin-St Jeor equation. Individual needs vary. Consult a registered dietitian for personalised guidance.
+    </div>
+
+  </div><!-- /results -->
+</main>
+
+<!-- ─── FOOTER ──────────────────────────────────────────── -->
+<footer>
+  <div class="footer-brand">Powered by BarBorn</div>
+  <div class="footer-sub">Build Your Best</div>
+</footer>
+
+<!-- ─── FOOD DATABASE ───────────────────────────────────── -->
+<script>
+const foodDatabase = {
+  protein: [
+    { name: "Chicken breast (cooked)",    protein: 31,  carbs: 0,   fat: 3.6, calories: 165 },
+    { name: "Lean beef 95/5 (cooked)",    protein: 26,  carbs: 0,   fat: 8,   calories: 176 },
+    { name: "Whole eggs",                 protein: 13,  carbs: 1.1, fat: 11,  calories: 155 },
+    { name: "Egg whites",                 protein: 11,  carbs: 0.7, fat: 0.2, calories: 52  },
+    { name: "Salmon (cooked)",            protein: 25,  carbs: 0,   fat: 13,  calories: 208 },
+    { name: "Tuna (canned, in water)",    protein: 26,  carbs: 0,   fat: 1,   calories: 116 },
+    { name: "Greek yogurt (plain, 2%)",   protein: 10,  carbs: 3.6, fat: 2,   calories: 73  },
+    { name: "Cottage cheese (low-fat)",   protein: 11,  carbs: 3.4, fat: 2.3, calories: 81  },
+    { name: "Protein powder (whey)",      protein: 80,  carbs: 8,   fat: 6,   calories: 400 }
+  ],
+  carbs: [
+    { name: "White rice (cooked)",        protein: 2.7, carbs: 28,  fat: 0.3, calories: 130 },
+    { name: "Jasmine rice (cooked)",      protein: 2.9, carbs: 29,  fat: 0.3, calories: 129 },
+    { name: "Rolled oats (dry)",          protein: 13,  carbs: 68,  fat: 7,   calories: 389 },
+    { name: "White potato (cooked)",      protein: 2,   carbs: 17,  fat: 0.1, calories: 77  },
+    { name: "Sweet potato (cooked)",      protein: 2,   carbs: 20,  fat: 0.1, calories: 90  },
+    { name: "Rice cakes",                 protein: 8,   carbs: 81,  fat: 2.8, calories: 387 },
+    { name: "Whole grain bread",          protein: 13,  carbs: 41,  fat: 4.2, calories: 247 },
+    { name: "Wholemeal wraps",            protein: 10,  carbs: 48,  fat: 6,   calories: 290 }
+  ],
+  fats: [
+    { name: "Avocado",                    protein: 2,   carbs: 9,   fat: 15,  calories: 160 },
+    { name: "Extra virgin olive oil",     protein: 0,   carbs: 0,   fat: 100, calories: 884 },
+    { name: "Natural peanut butter",      protein: 25,  carbs: 20,  fat: 50,  calories: 588 },
+    { name: "Almonds",                    protein: 21,  carbs: 22,  fat: 50,  calories: 579 },
+    { name: "Walnuts",                    protein: 15,  carbs: 14,  fat: 65,  calories: 654 },
+    { name: "Mixed nuts",                 protein: 18,  carbs: 19,  fat: 55,  calories: 607 }
+  ],
+  snacks: [
+    { name: "Greek yogurt (plain, 2%)",   protein: 10,  carbs: 3.6, fat: 2,   calories: 73  },
+    { name: "Cottage cheese (low-fat)",   protein: 11,  carbs: 3.4, fat: 2.3, calories: 81  },
+    { name: "Protein shake",              protein: 20,  carbs: 5,   fat: 2.5, calories: 130 },
+    { name: "Beef jerky",                 protein: 33,  carbs: 11,  fat: 7,   calories: 250 },
+    { name: "Hard-boiled eggs",           protein: 13,  carbs: 1.1, fat: 11,  calories: 155 },
+    { name: "Rice cakes",                 protein: 8,   carbs: 81,  fat: 2.8, calories: 387 },
+    { name: "Mixed nuts",                 protein: 18,  carbs: 19,  fat: 55,  calories: 607 },
+    { name: "Protein bar",                protein: 30,  carbs: 30,  fat: 12,  calories: 350 }
+  ],
+  fruits: [
+    { name: "Banana",                     protein: 1.1, carbs: 23,  fat: 0.3, calories: 89  },
+    { name: "Blueberries",                protein: 0.7, carbs: 14,  fat: 0.3, calories: 57  },
+    { name: "Strawberries",               protein: 0.7, carbs: 7.7, fat: 0.3, calories: 32  },
+    { name: "Apple",                      protein: 0.3, carbs: 14,  fat: 0.2, calories: 52  },
+    { name: "Orange",                     protein: 0.9, carbs: 12,  fat: 0.1, calories: 47  },
+    { name: "Pineapple",                  protein: 0.5, carbs: 13,  fat: 0.1, calories: 50  },
+    { name: "Mango",                      protein: 0.8, carbs: 15,  fat: 0.4, calories: 60  }
+  ],
+  vegetables: [
+    { name: "Broccoli",                   protein: 2.8, carbs: 7,   fat: 0.4, calories: 34  },
+    { name: "Spinach",                    protein: 2.9, carbs: 3.6, fat: 0.4, calories: 23  },
+    { name: "Mixed greens/salad",         protein: 1.4, carbs: 2.9, fat: 0.2, calories: 15  },
+    { name: "Bell peppers",               protein: 1,   carbs: 6,   fat: 0.3, calories: 31  },
+    { name: "Green beans",                protein: 1.8, carbs: 7,   fat: 0.2, calories: 31  }
+  ]
+};
+</script>
+
+<!-- ─── APP LOGIC ─────────────────────────────────────────── -->
+<script>
+// ── State ──────────────────────────────────────────────────
+let sex        = 'male';
+let heightUnit = 'cm';
+let weightUnit = 'kg';
+let goal       = 'maintain';
+
+// ── UI Toggles ─────────────────────────────────────────────
+function setSex(v) {
+  sex = v;
+  document.getElementById('btn-male').classList.toggle('active', v === 'male');
+  document.getElementById('btn-female').classList.toggle('active', v === 'female');
+}
+
+function setHeightUnit(unit) {
+  if (unit === heightUnit) return;
+  const cmIn     = document.getElementById('height-cm');
+  const ftWrap   = document.getElementById('height-ft-wrap');
+  const ftIn     = document.getElementById('height-ft');
+  const inIn     = document.getElementById('height-in');
+
+  if (unit === 'ft') {
+    const cm = parseFloat(cmIn.value);
+    if (!isNaN(cm) && cm > 0) {
+      const totalIn = cm / 2.54;
+      ftIn.value = Math.floor(totalIn / 12);
+      inIn.value = Math.round(totalIn % 12);
+    }
+    cmIn.style.display = 'none';
+    ftWrap.classList.add('visible');
+  } else {
+    const ft = parseInt(ftIn.value) || 0;
+    const inch = parseInt(inIn.value) || 0;
+    if (ft || inch) cmIn.value = Math.round((ft * 12 + inch) * 2.54);
+    cmIn.style.display = '';
+    ftWrap.classList.remove('visible');
+  }
+
+  heightUnit = unit;
+  document.getElementById('btn-cm').classList.toggle('active', unit === 'cm');
+  document.getElementById('btn-ft').classList.toggle('active', unit === 'ft');
+}
+
+function setWeightUnit(unit) {
+  if (unit === weightUnit) return;
+  const inp = document.getElementById('weight');
+  const val = parseFloat(inp.value);
+  if (!isNaN(val) && val > 0) {
+    inp.value = unit === 'lb'
+      ? (val * 2.20462).toFixed(1)
+      : (val / 2.20462).toFixed(1);
+  }
+  inp.placeholder = unit === 'lb' ? '165' : '75';
+  weightUnit = unit;
+  document.getElementById('btn-kg').classList.toggle('active', unit === 'kg');
+  document.getElementById('btn-lb').classList.toggle('active', unit === 'lb');
+}
+
+function setGoal(v) {
+  goal = v;
+  ['cut','maintain','bulk'].forEach(g => {
+    const el = document.getElementById('goal-' + g);
+    el.classList.toggle('active', g === v);
+    const arrow = el.querySelector('.goal-arrow');
+    const name  = el.querySelector('.goal-name');
+    if (g === v) {
+      arrow.style.color = 'var(--gold)';
+      name.style.color  = 'var(--gold)';
+    } else {
+      arrow.style.color = '';
+      name.style.color  = '';
+    }
+  });
+}
+
+// ── Calculation ─────────────────────────────────────────────
+function calculate() {
+  const age = parseInt(document.getElementById('age').value);
+
+  let height_cm;
+  if (heightUnit === 'cm') {
+    height_cm = parseFloat(document.getElementById('height-cm').value);
+  } else {
+    const ft   = parseInt(document.getElementById('height-ft').value) || 0;
+    const inch = parseInt(document.getElementById('height-in').value) || 0;
+    height_cm  = (ft * 12 + inch) * 2.54;
+  }
+
+  const weightRaw = parseFloat(document.getElementById('weight').value);
+  const weight_kg = weightUnit === 'kg' ? weightRaw : weightRaw / 2.20462;
+  const weight_lb = weightUnit === 'lb' ? weightRaw : weightRaw * 2.20462;
+  const activity  = parseFloat(document.getElementById('activity').value);
+
+  // Validate
+  if (!age || age < 13 || age > 100 || !height_cm || height_cm < 100 || !weight_kg || weight_kg < 20) {
+    const btn = document.getElementById('calc-btn');
+    btn.classList.remove('shake');
+    void btn.offsetWidth;
+    btn.classList.add('shake');
+    setTimeout(() => btn.classList.remove('shake'), 400);
+    return;
+  }
+
+  // Mifflin-St Jeor
+  const bmr = sex === 'male'
+    ? (10 * weight_kg) + (6.25 * height_cm) - (5 * age) + 5
+    : (10 * weight_kg) + (6.25 * height_cm) - (5 * age) - 161;
+
+  const tdee = bmr * activity;
+
+  const goalDelta = { cut: -500, maintain: 0, bulk: 300 };
+  const goalSub   = { cut: '−500 kcal deficit', maintain: 'maintenance', bulk: '+300 kcal surplus' };
+  const target    = tdee + goalDelta[goal];
+
+  // Macros
+  const pPerLb   = goal === 'bulk' ? 1.1 : 1.0;
+  const protein_g = pPerLb * weight_lb;
+  const fat_g     = (target * 0.25) / 9;
+  const carb_g    = Math.max(0, (target - protein_g * 4 - fat_g * 9) / 4);
+
+  renderResults({
+    bmr:    Math.round(bmr),
+    tdee:   Math.round(tdee),
+    target: Math.round(target),
+    goalSub: goalSub[goal],
+    protein_g: Math.round(protein_g),
+    carb_g:    Math.round(carb_g),
+    fat_g:     Math.round(fat_g),
+    weight_lb,
+  });
+}
+
+// ── Donut chart ─────────────────────────────────────────────
+function renderDonut(pG, cG, fG, targetKcal) {
+  const svg = document.getElementById('donut-svg');
+  svg.innerHTML = '';
+
+  const cx = 90, cy = 90, r = 68, sw = 22;
+  const C = 2 * Math.PI * r;
+
+  // Track ring
+  const track = svgEl('circle', { cx, cy, r, fill:'none', stroke:'#1c1c1c', 'stroke-width': sw });
+  svg.appendChild(track);
+
+  const p_k = pG * 4, c_k = cG * 4, f_k = fG * 9;
+  const total = p_k + c_k + f_k || 1;
+
+  const segs = [
+    { pct: p_k / total, color: '#E8920A' },
+    { pct: c_k / total, color: '#D4A017' },
+    { pct: f_k / total, color: '#9CA3AF' },
+  ];
+
+  const GAP = (3 / 360) * C; // 3° gap between segments
+  let angle = -90;
+
+  segs.forEach(s => {
+    if (s.pct <= 0.005) { angle += s.pct * 360; return; }
+    const len  = Math.max(0, s.pct * C - GAP);
+    const circ = svgEl('circle', {
+      cx, cy, r,
+      fill: 'none',
+      stroke: s.color,
+      'stroke-width': sw,
+      'stroke-dasharray': `${len} ${C}`,
+      'stroke-dashoffset': 0,
+      'stroke-linecap': 'butt',
+      transform: `rotate(${angle} ${cx} ${cy})`,
+    });
+    svg.appendChild(circ);
+    angle += s.pct * 360;
+  });
+
+  document.getElementById('donut-num').textContent = Math.round(targetKcal).toLocaleString();
+}
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+  return el;
+}
+
+// ── Meal plan helpers ────────────────────────────────────────
+function mMacros(food, g) {
+  const f = g / 100;
+  return { p: food.protein * f, c: food.carbs * f, f: food.fat * f, cal: food.calories * f };
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// Look up a food item by DB category and display name.
+function dbFind(cat, name) {
+  return (foodDatabase[cat] || []).find(f => f.name === name) || null;
+}
+
+// ── Curated meal templates ────────────────────────────────────
+// Each template is a realistic pairing — never random individual foods.
+// Slot scale types:
+//   'fixed'    — exact grams value (vegetables, oil drizzle, fruit)
+//   'P'        — scale to meal's protein target (protTarget)
+//   'P_remain' — scale to remaining daily protein (for snack)
+//   'C'        — scale to meal's carb target, minus fixed/fruit carbs already committed
+//   'fat_fill' — grams needed to reach fatBudget, minus fat already committed in this meal
+const MEAL_TEMPLATES = {
+  breakfast: [
+    {
+      name: 'Eggs & Oats Bowl',           mainProtein: 'eggs',
+      slots: [
+        { cat:'protein', food:'Whole eggs',                role:'P', scale:'P',        min:50,  max:150 },
+        { cat:'carbs',   food:'Rolled oats (dry)',         role:'C', scale:'C',        min:40,  max:200 },
+        { cat:'fats',    food:'Almonds',                   role:'F', scale:'fat_fill', min:0,   max:35  },
+      ]
+    },
+    {
+      name: 'Greek Yogurt Parfait',        mainProtein: 'yogurt',
+      slots: [
+        { cat:'protein', food:'Greek yogurt (plain, 2%)', role:'P', scale:'P',         min:100, max:400 },
+        { cat:'carbs',   food:'Rolled oats (dry)',         role:'C', scale:'C',         min:30,  max:150 },
+        { cat:'fruits',  food:'Blueberries',               role:'Fruit', scale:'fixed', grams:100 },
+      ]
+    },
+    {
+      name: 'Protein Oats & Banana',       mainProtein: 'protein_powder',
+      slots: [
+        { cat:'protein', food:'Protein powder (whey)',     role:'P', scale:'P',         min:20,  max:50  },
+        { cat:'carbs',   food:'Rolled oats (dry)',         role:'C', scale:'C',         min:40,  max:200 },
+        { cat:'fruits',  food:'Banana',                    role:'Fruit', scale:'fixed', grams:100 },
+      ]
+    },
+    {
+      name: 'Egg White Toast & Avocado',   mainProtein: 'egg_whites',
+      slots: [
+        { cat:'protein', food:'Egg whites',                role:'P', scale:'P',         min:100, max:300 },
+        { cat:'carbs',   food:'Whole grain bread',         role:'C', scale:'C',         min:40,  max:150 },
+        { cat:'fats',    food:'Avocado',                   role:'F', scale:'fat_fill',  min:0,   max:150 },
+      ]
+    },
+    {
+      name: 'Cottage Cheese & Oat Bowl',   mainProtein: 'cottage',
+      slots: [
+        { cat:'protein', food:'Cottage cheese (low-fat)',  role:'P', scale:'P',         min:100, max:400 },
+        { cat:'carbs',   food:'Rolled oats (dry)',         role:'C', scale:'C',         min:30,  max:150 },
+        { cat:'fruits',  food:'Strawberries',              role:'Fruit', scale:'fixed', grams:150 },
+      ]
+    },
+  ],
+  lunch: [
+    {
+      name: 'Chicken Rice Bowl',            mainProtein: 'chicken',
+      slots: [
+        { cat:'protein',    food:'Chicken breast (cooked)',  role:'P', scale:'P',        min:80,  max:450 },
+        { cat:'carbs',      food:'White rice (cooked)',      role:'C', scale:'C',        min:100, max:650 },
+        { cat:'fats',       food:'Extra virgin olive oil',   role:'F', scale:'fixed',    grams:8  },
+        { cat:'vegetables', food:'Spinach',                  role:'V', scale:'fixed',    grams:100 },
+      ]
+    },
+    {
+      name: 'Tuna, Avocado & Rice Cakes',   mainProtein: 'tuna',
+      slots: [
+        { cat:'protein',    food:'Tuna (canned, in water)', role:'P', scale:'P',        min:80,  max:400 },
+        { cat:'carbs',      food:'Rice cakes',              role:'C', scale:'C',        min:40,  max:200 },
+        { cat:'fats',       food:'Avocado',                 role:'F', scale:'fat_fill', min:30,  max:150 },
+        { cat:'vegetables', food:'Mixed greens/salad',      role:'V', scale:'fixed',    grams:80  },
+      ]
+    },
+    {
+      name: 'Beef & Sweet Potato Bowl',     mainProtein: 'beef',
+      slots: [
+        { cat:'protein',    food:'Lean beef 95/5 (cooked)', role:'P', scale:'P',        min:80,  max:400 },
+        { cat:'carbs',      food:'Sweet potato (cooked)',   role:'C', scale:'C',        min:100, max:600 },
+        { cat:'fats',       food:'Extra virgin olive oil',  role:'F', scale:'fixed',    grams:10 },
+        { cat:'vegetables', food:'Broccoli',                role:'V', scale:'fixed',    grams:100 },
+      ]
+    },
+    {
+      name: 'Chicken Avocado Wrap',         mainProtein: 'chicken',
+      slots: [
+        { cat:'protein',    food:'Chicken breast (cooked)', role:'P', scale:'P',        min:80,  max:400 },
+        { cat:'carbs',      food:'Wholemeal wraps',         role:'C', scale:'C',        min:60,  max:200 },
+        { cat:'fats',       food:'Avocado',                 role:'F', scale:'fat_fill', min:30,  max:150 },
+        { cat:'vegetables', food:'Bell peppers',            role:'V', scale:'fixed',    grams:80  },
+      ]
+    },
+    {
+      name: 'Salmon & Jasmine Rice Bowl',   mainProtein: 'salmon',
+      slots: [
+        { cat:'protein',    food:'Salmon (cooked)',         role:'P', scale:'P',        min:80,  max:400 },
+        { cat:'carbs',      food:'Jasmine rice (cooked)',   role:'C', scale:'C',        min:100, max:600 },
+        { cat:'fats',       food:'Extra virgin olive oil',  role:'F', scale:'fixed',    grams:8  },
+        { cat:'vegetables', food:'Spinach',                 role:'V', scale:'fixed',    grams:100 },
+      ]
+    },
+  ],
+  dinner: [
+    {
+      name: 'Salmon & Sweet Potato',        mainProtein: 'salmon',
+      slots: [
+        { cat:'protein',    food:'Salmon (cooked)',          role:'P', scale:'P',        min:80,  max:400 },
+        { cat:'carbs',      food:'Sweet potato (cooked)',    role:'C', scale:'C',        min:100, max:600 },
+        { cat:'fats',       food:'Avocado',                  role:'F', scale:'fat_fill', min:0,   max:200 },
+        { cat:'vegetables', food:'Broccoli',                 role:'V', scale:'fixed',    grams:120 },
+      ]
+    },
+    {
+      name: 'Chicken & White Rice',         mainProtein: 'chicken',
+      slots: [
+        { cat:'protein',    food:'Chicken breast (cooked)',  role:'P', scale:'P',        min:80,  max:400 },
+        { cat:'carbs',      food:'White rice (cooked)',      role:'C', scale:'C',        min:100, max:600 },
+        { cat:'fats',       food:'Extra virgin olive oil',   role:'F', scale:'fixed',    grams:10 },
+        { cat:'vegetables', food:'Green beans',              role:'V', scale:'fixed',    grams:120 },
+      ]
+    },
+    {
+      name: 'Beef & Potato',                mainProtein: 'beef',
+      slots: [
+        { cat:'protein',    food:'Lean beef 95/5 (cooked)',  role:'P', scale:'P',        min:80,  max:400 },
+        { cat:'carbs',      food:'White potato (cooked)',    role:'C', scale:'C',        min:100, max:600 },
+        { cat:'fats',       food:'Extra virgin olive oil',   role:'F', scale:'fixed',    grams:10 },
+        { cat:'vegetables', food:'Mixed greens/salad',       role:'V', scale:'fixed',    grams:100 },
+      ]
+    },
+    {
+      name: 'Tuna & Jasmine Rice',          mainProtein: 'tuna',
+      slots: [
+        { cat:'protein',    food:'Tuna (canned, in water)',  role:'P', scale:'P',        min:80,  max:350 },
+        { cat:'carbs',      food:'Jasmine rice (cooked)',    role:'C', scale:'C',        min:100, max:600 },
+        { cat:'fats',       food:'Avocado',                  role:'F', scale:'fat_fill', min:0,   max:150 },
+        { cat:'vegetables', food:'Spinach',                  role:'V', scale:'fixed',    grams:100 },
+      ]
+    },
+    {
+      name: 'Chicken & Sweet Potato',       mainProtein: 'chicken',
+      slots: [
+        { cat:'protein',    food:'Chicken breast (cooked)',  role:'P', scale:'P',        min:80,  max:400 },
+        { cat:'carbs',      food:'Sweet potato (cooked)',    role:'C', scale:'C',        min:100, max:600 },
+        { cat:'fats',       food:'Extra virgin olive oil',   role:'F', scale:'fixed',    grams:10 },
+        { cat:'vegetables', food:'Bell peppers',             role:'V', scale:'fixed',    grams:100 },
+      ]
+    },
+  ],
+  snack: [
+    {
+      name: 'Greek Yogurt & Almonds',        mainProtein: 'yogurt',
+      slots: [
+        { cat:'snacks', food:'Greek yogurt (plain, 2%)',  role:'P', scale:'P_remain', min:100, max:500 },
+        { cat:'fats',   food:'Almonds',                   role:'F', scale:'fat_fill', min:0,   max:50  },
+      ]
+    },
+    {
+      name: 'Cottage Cheese & Strawberries', mainProtein: 'cottage',
+      slots: [
+        { cat:'snacks',  food:'Cottage cheese (low-fat)', role:'P', scale:'P_remain', min:100, max:500 },
+        { cat:'fruits',  food:'Strawberries',             role:'Fruit', scale:'fixed', grams:150 },
+      ]
+    },
+    {
+      name: 'Protein Shake & Banana',        mainProtein: 'protein_shake',
+      slots: [
+        { cat:'snacks', food:'Protein shake', role:'P', scale:'P_remain', min:100, max:400 },
+        { cat:'fruits', food:'Banana',         role:'Fruit', scale:'fixed', grams:100 },
+      ]
+    },
+    {
+      name: 'Hard-Boiled Eggs & Mixed Nuts', mainProtein: 'eggs',
+      slots: [
+        { cat:'snacks', food:'Hard-boiled eggs', role:'P', scale:'P_remain', min:50,  max:300 },
+        { cat:'snacks', food:'Mixed nuts',        role:'F', scale:'fat_fill', min:0,   max:60  },
+      ]
+    },
+    {
+      name: 'Beef Jerky & Apple',            mainProtein: 'jerky',
+      slots: [
+        { cat:'snacks', food:'Beef jerky', role:'P', scale:'P_remain', min:30, max:150 },
+        { cat:'fruits', food:'Apple',       role:'Fruit', scale:'fixed', grams:150 },
+      ]
+    },
+    {
+      name: 'Protein Bar',                   mainProtein: 'protein_bar',
+      slots: [
+        { cat:'snacks', food:'Protein bar', role:'P', scale:'P_remain', min:60, max:200 },
+      ]
+    },
+    {
+      name: 'Greek Yogurt & Blueberries',    mainProtein: 'yogurt',
+      slots: [
+        { cat:'snacks', food:'Greek yogurt (plain, 2%)', role:'P', scale:'P_remain', min:100, max:500 },
+        { cat:'fruits', food:'Blueberries',               role:'Fruit', scale:'fixed', grams:100 },
+      ]
+    },
+  ],
+};
+
+// ── Template scaling engine ───────────────────────────────────
+// Resolves a template's slots into {food, grams, cls, role} items.
+// Processes fixed/fruit first, then protein, then carbs, then fat_fill —
+// so later slots can see how much carb/fat earlier items already consumed.
+function scaleSlots(slots, { protTarget = 0, carbTarget = 0, fatBudget = 0, remP = 0 }) {
+  const ROLE_CLS = { P:'cat-protein', C:'cat-carbs', F:'cat-fat', V:'cat-veg', Fruit:'cat-fruit' };
+  const ORDER    = { fixed:0, Fruit:0, P:1, P_remain:1, C:2, fat_fill:3 };
+  const sorted   = [...slots].sort((a, b) => (ORDER[a.scale] ?? 9) - (ORDER[b.scale] ?? 9));
+
+  const result = [];
+  let mF = 0, mC = 0;
+
+  for (const slot of sorted) {
+    const food = dbFind(slot.cat, slot.food);
+    if (!food) continue;
+
+    let g = 0;
+    switch (slot.scale) {
+      case 'fixed':
+      case 'Fruit':
+        g = slot.grams;
+        break;
+      case 'P':
+        g = clamp(Math.round(protTarget * 100 / food.protein), slot.min, slot.max);
+        break;
+      case 'P_remain':
+        g = clamp(Math.round(remP * 100 / food.protein), slot.min, slot.max);
+        break;
+      case 'C': {
+        // Deduct carbs already committed (fruit, fixed dairy cross-carbs, etc.)
+        const netCarb = Math.max(10, carbTarget - mC);
+        g = clamp(Math.round(netCarb * 100 / food.carbs), slot.min, slot.max);
+        break;
+      }
+      case 'fat_fill': {
+        const fillFat = Math.max(0, fatBudget - mF);
+        g = clamp(Math.round(fillFat * 100 / food.fat), slot.min, slot.max);
+        break;
+      }
+    }
+
+    if (g > 0) {
+      const m = mMacros(food, g);
+      mF += m.f; mC += m.c;
+      result.push({ food, grams: g, cls: ROLE_CLS[slot.role] || 'cat-protein', role: slot.role });
+    }
+  }
+
+  return { items: result };
+}
+
+// ── 4-Meal plan builder ──────────────────────────────────────
+// Randomly picks one curated template per meal type.
+// The same protein source may appear in at most 2 meals per plan.
+function buildMealPlan(tP, tF, tC) {
+  const protCount = {};
+  function pickTemplate(pool) {
+    const safe  = pool.filter(t => !t.mainProtein || (protCount[t.mainProtein] || 0) < 2);
+    const avail = safe.length ? safe : pool;
+    const tmpl  = avail[Math.floor(Math.random() * avail.length)];
+    if (tmpl.mainProtein) protCount[tmpl.mainProtein] = (protCount[tmpl.mainProtein] || 0) + 1;
+    return tmpl;
+  }
+
+  const bfT  = pickTemplate(MEAL_TEMPLATES.breakfast);
+  const luT  = pickTemplate(MEAL_TEMPLATES.lunch);
+  const diT  = pickTemplate(MEAL_TEMPLATES.dinner);
+  const snkT = pickTemplate(MEAL_TEMPLATES.snack);
+
+  // Scale and track running macro totals
+  let runP = 0, runF = 0, runC = 0;
+  function tally(result) {
+    result.items.forEach(i => {
+      const m = mMacros(i.food, i.grams);
+      runP += m.p; runF += m.f; runC += m.c;
+    });
+    return result;
+  }
+
+  const bf  = tally(scaleSlots(bfT.slots,  { protTarget: tP * 0.20, carbTarget: tC * 0.28, fatBudget: tF * 0.25 }));
+  const lu  = tally(scaleSlots(luT.slots,  { protTarget: tP * 0.38, carbTarget: tC * 0.33, fatBudget: tF * 0.25 }));
+  // Dinner fat budget: remaining fat minus ~10% reserve for snack
+  const diFat = Math.max(0, tF - runF - tF * 0.10);
+  const di  = tally(scaleSlots(diT.slots,  { protTarget: tP * 0.28, carbTarget: tC * 0.28, fatBudget: diFat }));
+  // Snack absorbs all remaining protein and fat
+  const snk = scaleSlots(snkT.slots, { remP: Math.max(0, tP - runP), fatBudget: Math.max(0, tF - runF) });
+
+  return [
+    { num: '01', name: 'Breakfast', desc: bfT.name,  items: bf.items  },
+    { num: '02', name: 'Lunch',     desc: luT.name,  items: lu.items  },
+    { num: '03', name: 'Dinner',    desc: diT.name,  items: di.items  },
+    { num: '04', name: 'Snack',     desc: snkT.name, items: snk.items },
+  ];
+}
+
+// ── Count-up animation ───────────────────────────────────────
+function countUp(el, target, dur = 650) {
+  const start = performance.now();
+  const step  = now => {
+    const t = Math.min((now - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(target * ease).toLocaleString();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ── Render results ───────────────────────────────────────────
+function renderResults({ bmr, tdee, target, goalSub, protein_g, carb_g, fat_g, weight_lb }) {
+  // Stat cards (count-up)
+  countUp(document.getElementById('res-bmr'),    bmr);
+  countUp(document.getElementById('res-tdee'),   tdee);
+  countUp(document.getElementById('res-target'), target);
+  document.getElementById('res-goal-sub').textContent = goalSub;
+
+  // Macro percentages
+  const p_k  = protein_g * 4;
+  const c_k  = carb_g   * 4;
+  const f_k  = fat_g    * 9;
+  const tot  = p_k + c_k + f_k || 1;
+  const pPct = (p_k / tot * 100).toFixed(0);
+  const cPct = (c_k / tot * 100).toFixed(0);
+  const fPct = (f_k / tot * 100).toFixed(0);
+
+  document.getElementById('mg-p').textContent = protein_g + 'g';
+  document.getElementById('mg-c').textContent = carb_g    + 'g';
+  document.getElementById('mg-f').textContent = fat_g     + 'g';
+  document.getElementById('mk-p').textContent = p_k.toLocaleString() + ' kcal';
+  document.getElementById('mk-c').textContent = c_k.toLocaleString() + ' kcal';
+  document.getElementById('mk-f').textContent = Math.round(f_k).toLocaleString() + ' kcal';
+  document.getElementById('mp-p').textContent = pPct + '%';
+  document.getElementById('mp-c').textContent = cPct + '%';
+  document.getElementById('mp-f').textContent = fPct + '%';
+
+  // Animate progress bars after brief delay
+  setTimeout(() => {
+    document.getElementById('bar-p').style.width = pPct + '%';
+    document.getElementById('bar-c').style.width = cPct + '%';
+    document.getElementById('bar-f').style.width = fPct + '%';
+  }, 120);
+
+  // Donut
+  renderDonut(protein_g, carb_g, fat_g, target);
+
+  // Meal plan — 4 cards
+  const meals = buildMealPlan(protein_g, fat_g, carb_g);
+  const grid  = document.getElementById('meal-grid');
+  grid.innerHTML = '';
+
+  let allP = 0, allC = 0, allF = 0, allCal = 0;
+
+  meals.forEach(meal => {
+    // Tally this meal
+    let mP = 0, mC = 0, mF = 0, mCal = 0;
+    meal.items.forEach(item => {
+      const m = mMacros(item.food, item.grams);
+      mP += m.p; mC += m.c; mF += m.f; mCal += m.cal;
+    });
+    allP += mP; allC += mC; allF += mF; allCal += mCal;
+
+    // Build food rows
+    const rows = meal.items.map(item => `
+      <tr>
+        <td><span class="cat-badge ${item.cls}">${item.role === 'Fruit' ? 'Fr' : item.role}</span>${item.food.name}</td>
+        <td>${Math.round(item.grams)}g</td>
+      </tr>`).join('');
+
+    const card = document.createElement('div');
+    card.className = 'smeal-card';
+    card.innerHTML = `
+      <div class="smeal-header">
+        <div class="smeal-num">${meal.num}</div>
+        <div class="smeal-info">
+          <div class="smeal-name">${meal.name}</div>
+          <div class="smeal-desc">${meal.desc}</div>
+        </div>
+        <div class="smeal-kcal">${Math.round(mCal)} kcal</div>
+      </div>
+      <table class="smeal-table"><tbody>${rows}</tbody></table>
+      <div class="smeal-macro-bar">
+        <span class="smeal-pill protein">P&nbsp;${mP.toFixed(0)}g</span>
+        <span class="smeal-pill carbs">C&nbsp;${mC.toFixed(0)}g</span>
+        <span class="smeal-pill fat">F&nbsp;${mF.toFixed(0)}g</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // Day total strip
+  document.getElementById('mps-total').textContent = Math.round(allCal).toLocaleString() + ' kcal total';
+  document.getElementById('mps-day-total').innerHTML = `
+    <div class="mdt-chip">Daily total&ensp;<span>${Math.round(allCal).toLocaleString()} kcal</span></div>
+    <div class="mdt-chip">Protein&ensp;<span>${allP.toFixed(0)}g</span></div>
+    <div class="mdt-chip">Carbs&ensp;<span>${allC.toFixed(0)}g</span></div>
+    <div class="mdt-chip">Fat&ensp;<span>${allF.toFixed(0)}g</span></div>`;
+
+  // Show & scroll
+  const res = document.getElementById('results');
+  res.classList.add('visible');
+  setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+}
+</script>
+
+</body>
+</html>
