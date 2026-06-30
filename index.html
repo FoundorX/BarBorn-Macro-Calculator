@@ -12,20 +12,26 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:            #080808;
-      --surface:       #131313;
-      --surface-2:     #1c1c1c;
-      --surface-3:     #242424;
-      --border:        #2c2c2c;
-      --border-light:  #383838;
-      --gold:          #D4A017;
-      --gold-dim:      rgba(212,160,23,0.12);
+      --bg:            #060606;
+      --surface:       #101010;
+      --surface-2:     #181818;
+      --surface-3:     #202020;
+      --border:        #262626;
+      --border-light:  #343434;
+      /* Primary brand palette — brushed steel/silver */
+      --steel:         #C4C4C4;
+      --steel-bright:  #E8E8E8;
+      --steel-mid:     #8A8A8A;
+      --steel-dim:     rgba(196,196,196,0.09);
+      /* Accent — blue for active states & highlights; ember for protein only */
+      --accent:        #4a9eff;
+      --accent-dim:    rgba(74,158,255,0.09);
       --ember:         #E8920A;
-      --text:          #F0F0F0;
-      --text-muted:    #808080;
-      --text-dim:      #555;
+      --text:          #EFEFEF;
+      --text-muted:    #787878;
+      --text-dim:      #484848;
       --protein-clr:   #E8920A;
-      --carbs-clr:     #D4A017;
+      --carbs-clr:     #4a9eff;
       --fat-clr:       #9CA3AF;
       --green:         #4ADE80;
       --radius:        14px;
@@ -54,20 +60,33 @@
       justify-content: space-between;
       padding: 0 2rem;
       height: 60px;
-      background: rgba(8,8,8,0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(6,6,6,0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 0 rgba(196,196,196,0.04);
     }
 
     .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
       font-family: 'Bebas Neue', sans-serif;
       font-size: 1.75rem;
       letter-spacing: 0.06em;
       line-height: 1;
       color: var(--text);
     }
-    .logo em { color: var(--gold); font-style: normal; }
+    .logo em { color: var(--steel); font-style: normal; }
+
+    .header-logo-img {
+      height: 32px;
+      width: 32px;
+      object-fit: cover;
+      border-radius: 50%;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(196,196,196,0.18));
+    }
 
     .header-badge {
       font-size: 0.65rem;
@@ -82,11 +101,38 @@
       position: relative;
       overflow: hidden;
       text-align: center;
-      padding: 5rem 1.5rem 3.5rem;
+      padding: 3.75rem 1.5rem 3.5rem;
       background:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212,160,23,0.10) 0%, transparent 70%),
-        radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 28px 28px;
+        radial-gradient(ellipse 70% 50% at 50% -5%,  rgba(196,196,196,0.065) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 20% at 50% 100%, rgba(232,146,10,0.04)   0%, transparent 70%),
+        radial-gradient(rgba(255,255,255,0.016) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
+    }
+
+    /* ─ Logo entrance animation ──────────────────────── */
+    @keyframes logoReveal {
+      0%   { opacity: 0; transform: scale(0.86); filter: brightness(0.2) drop-shadow(0 0 0px rgba(196,196,196,0)); }
+      70%  { filter: brightness(1.05) drop-shadow(0 0 28px rgba(196,196,196,0.28)); }
+      100% { opacity: 1; transform: scale(1);    filter: brightness(1)   drop-shadow(0 0 16px rgba(196,196,196,0.18)); }
+    }
+    .hero-logo {
+      width: 132px;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      margin: 0 auto 0.6rem;
+      animation: logoReveal 1s cubic-bezier(0.22,1,0.36,1) both;
+      filter: drop-shadow(0 0 14px rgba(196,196,196,0.14));
+    }
+    .hero-tagline {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--steel-mid);
+      margin-bottom: 1.6rem;
+      animation: fadeUp 0.7s 0.4s cubic-bezier(0.22,1,0.36,1) both;
     }
 
     .hero-chip {
@@ -97,8 +143,8 @@
       font-weight: 700;
       letter-spacing: 0.25em;
       text-transform: uppercase;
-      color: var(--gold);
-      border: 1px solid rgba(212,160,23,0.3);
+      color: var(--steel);
+      border: 1px solid rgba(196,196,196,0.2);
       padding: 0.35rem 0.9rem;
       border-radius: 100px;
       margin-bottom: 1.75rem;
@@ -107,26 +153,26 @@
       content: '';
       width: 6px; height: 6px;
       border-radius: 50%;
-      background: var(--gold);
+      background: var(--steel);
     }
 
     .hero h1 {
       font-family: 'Bebas Neue', sans-serif;
       font-size: clamp(3.5rem, 9vw, 6.5rem);
       line-height: 0.92;
-      letter-spacing: 0.025em;
+      letter-spacing: 0.015em;
       margin-bottom: 1.25rem;
     }
     .hero h1 em {
       font-style: normal;
-      color: var(--gold);
+      color: var(--steel);
       display: block;
     }
 
     .hero p {
-      font-size: 1rem;
+      font-size: 0.975rem;
       color: var(--text-muted);
-      max-width: 440px;
+      max-width: 500px;
       margin: 0 auto 2rem;
       line-height: 1.7;
     }
@@ -144,7 +190,7 @@
       cursor: pointer;
       transition: color 0.2s;
     }
-    .hero-scroll:hover { color: var(--gold); }
+    .hero-scroll:hover { color: var(--steel); }
     .hero-scroll svg { animation: bounce 1.8s ease infinite; }
 
     @keyframes bounce {
@@ -166,6 +212,8 @@
       border-radius: var(--radius);
       padding: 1.75rem;
       margin-bottom: 1rem;
+      box-shadow: 0 1px 0 rgba(196,196,196,0.035) inset,
+                  0 -1px 0 rgba(0,0,0,0.4) inset;
     }
 
     /* ─── SECTION LABEL ──────────────────────────────── */
@@ -176,14 +224,14 @@
       font-family: 'Bebas Neue', sans-serif;
       font-size: 1.15rem;
       letter-spacing: 0.1em;
-      color: var(--gold);
+      color: var(--steel);
       margin-bottom: 1.25rem;
     }
     .section-label::after {
       content: '';
       flex: 1;
       height: 1px;
-      background: var(--border);
+      background: linear-gradient(90deg, var(--border-light), var(--border), transparent);
     }
 
     /* ─── FORM GRID ──────────────────────────────────── */
@@ -221,7 +269,7 @@
       transition: border-color 0.18s;
       appearance: none;
     }
-    .input:focus { border-color: var(--gold); }
+    .input:focus { border-color: var(--steel-mid); box-shadow: 0 0 0 1px rgba(196,196,196,0.08); }
     .input::placeholder { color: var(--text-dim); }
     .input.error { border-color: #EF4444; }
 
@@ -263,8 +311,8 @@
       white-space: nowrap;
     }
     .toggle-group button.active {
-      background: var(--gold);
-      color: #000;
+      background: var(--accent);
+      color: #fff;
     }
 
     /* ─── SEX SELECTOR ───────────────────────────────── */
@@ -288,8 +336,8 @@
       transition: background 0.15s, color 0.15s;
     }
     .sex-group button.active {
-      background: var(--gold);
-      color: #000;
+      background: var(--accent);
+      color: #fff;
     }
 
     /* Height ft/in inputs */
@@ -318,10 +366,10 @@
       transition: border-color 0.15s, background 0.15s;
       user-select: none;
     }
-    .goal-card:hover { border-color: rgba(212,160,23,0.35); }
+    .goal-card:hover { border-color: rgba(196,196,196,0.22); }
     .goal-card.active {
-      border-color: var(--gold);
-      background: var(--gold-dim);
+      border-color: var(--accent);
+      background: var(--accent-dim);
     }
 
     .goal-arrow {
@@ -332,7 +380,7 @@
       margin-bottom: 0.4rem;
       transition: color 0.15s;
     }
-    .goal-card.active .goal-arrow { color: var(--gold); }
+    .goal-card.active .goal-arrow { color: var(--accent); }
 
     .goal-name {
       display: block;
@@ -342,7 +390,7 @@
       margin-bottom: 0.2rem;
       transition: color 0.15s;
     }
-    .goal-card.active .goal-name { color: var(--gold); }
+    .goal-card.active .goal-name { color: var(--accent); }
 
     .goal-desc {
       font-size: 0.68rem;
@@ -355,15 +403,16 @@
       width: 100%;
       margin-top: 1.5rem;
       padding: 1rem 1.5rem;
-      background: linear-gradient(135deg, var(--gold) 0%, var(--ember) 100%);
-      border: none;
+      background: linear-gradient(135deg, #1a5fd4 0%, #4a9eff 100%);
+      border: 1px solid rgba(74,158,255,0.45);
       border-radius: var(--radius-sm);
-      color: #000;
+      color: #fff;
       cursor: pointer;
       font-family: 'Bebas Neue', sans-serif;
       font-size: 1.35rem;
-      letter-spacing: 0.12em;
-      transition: opacity 0.18s, transform 0.1s;
+      letter-spacing: 0.14em;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      transition: box-shadow 0.2s, transform 0.1s, filter 0.2s;
       position: relative;
       overflow: hidden;
     }
@@ -371,11 +420,14 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(rgba(255,255,255,0.12), transparent);
+      background: linear-gradient(rgba(255,255,255,0.1) 0%, transparent 55%);
       pointer-events: none;
     }
-    .calc-btn:hover { opacity: 0.9; }
-    .calc-btn:active { transform: scale(0.985); }
+    .calc-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 24px rgba(74,158,255,0.25), 0 4px 16px rgba(74,158,255,0.15);
+    }
+    .calc-btn:active { transform: scale(0.986); }
 
     @keyframes shake {
       0%,100% { transform: translateX(0); }
@@ -414,8 +466,20 @@
       border-radius: var(--radius);
       padding: 1.35rem 1.25rem;
       text-align: center;
+      position: relative;
     }
-    .stat-card.highlight { border-top-color: var(--gold); }
+    .stat-card.highlight {
+      border-top: 2px solid transparent;
+    }
+    /* Brushed-steel shimmer on the highlighted stat card's top edge */
+    .stat-card.highlight::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: 8%; right: 8%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--steel-mid) 25%, var(--steel-bright) 50%, var(--steel-mid) 75%, transparent);
+      border-radius: 2px;
+    }
 
     .stat-label {
       font-size: 0.65rem;
@@ -432,7 +496,7 @@
       color: var(--text);
       margin-bottom: 0.25rem;
     }
-    .stat-card.highlight .stat-value { color: var(--ember); }
+    .stat-card.highlight .stat-value { color: var(--steel-bright); }
     .stat-sub {
       font-size: 0.68rem;
       color: var(--text-dim);
@@ -448,6 +512,8 @@
       display: flex;
       gap: 2.5rem;
       align-items: center;
+      box-shadow: 0 1px 0 rgba(196,196,196,0.035) inset,
+                  0 -1px 0 rgba(0,0,0,0.4) inset;
     }
 
     /* Donut */
@@ -609,7 +675,7 @@
       vertical-align: middle;
     }
     .cat-protein { background: rgba(232,146,10,0.15);  color: var(--ember); }
-    .cat-carbs   { background: rgba(212,160,23,0.15);  color: var(--gold); }
+    .cat-carbs   { background: rgba(74,158,255,0.11);  color: var(--accent); }
     .cat-fat     { background: rgba(156,163,175,0.15); color: #9CA3AF; }
     .cat-veg     { background: rgba(74,222,128,0.15);  color: var(--green); }
     .cat-fruit   { background: rgba(234,179,8,0.15);   color: #EAB308; }
@@ -621,7 +687,7 @@
       color: var(--text) !important;
       padding-top: 1rem;
     }
-    .total-row td:first-child { color: var(--gold) !important; }
+    .total-row td:first-child { color: var(--steel) !important; }
 
     /* ─── 4-MEAL PLAN LAYOUT ────────────────────────── */
     .meal-plan-section {
@@ -645,7 +711,7 @@
       font-family: 'Bebas Neue', sans-serif;
       font-size: 1.1rem;
       letter-spacing: 0.06em;
-      color: var(--ember);
+      color: var(--steel);
       white-space: nowrap;
       padding-top: 0.15rem;
     }
@@ -659,11 +725,13 @@
     .smeal-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
+      border-top: 1px solid var(--border-light);
       border-radius: var(--radius-sm);
       padding: 1.1rem;
       display: flex;
       flex-direction: column;
       gap: 0.9rem;
+      box-shadow: 0 1px 0 rgba(196,196,196,0.025) inset;
     }
 
     .smeal-header {
@@ -676,7 +744,7 @@
       font-family: 'Bebas Neue', sans-serif;
       font-size: 1.5rem;
       line-height: 1;
-      color: var(--text-dim);
+      color: var(--steel-mid);
       flex-shrink: 0;
       padding-top: 0.05rem;
     }
@@ -699,7 +767,7 @@
     .smeal-kcal {
       font-family: 'Bebas Neue', sans-serif;
       font-size: 1.05rem;
-      color: var(--gold);
+      color: var(--steel);
       white-space: nowrap;
       letter-spacing: 0.04em;
       flex-shrink: 0;
@@ -742,7 +810,7 @@
       letter-spacing: 0.06em;
     }
     .smeal-pill.protein { background: rgba(232,146,10,0.15); color: var(--ember); }
-    .smeal-pill.carbs   { background: rgba(212,160,23,0.15);  color: var(--gold); }
+    .smeal-pill.carbs   { background: rgba(74,158,255,0.11);  color: var(--accent); }
     .smeal-pill.fat     { background: rgba(156,163,175,0.15); color: #9CA3AF; }
 
     .mps-day-total {
@@ -769,8 +837,8 @@
 
     /* ─── DISCLAIMER ─────────────────────────────────── */
     .disclaimer {
-      background: rgba(212,160,23,0.04);
-      border: 1px solid rgba(212,160,23,0.14);
+      background: rgba(196,196,196,0.03);
+      border: 1px solid rgba(196,196,196,0.09);
       border-radius: var(--radius-sm);
       padding: 0.9rem 1.1rem;
       font-size: 0.75rem;
@@ -783,20 +851,38 @@
     /* ─── FOOTER ─────────────────────────────────────── */
     footer {
       border-top: 1px solid var(--border);
-      padding: 2rem 1.5rem;
+      padding: 2.25rem 1.5rem;
       text-align: center;
+    }
+    .footer-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      margin: 0 auto 0.6rem;
+      filter: drop-shadow(0 0 8px rgba(196,196,196,0.12));
+      opacity: 0.7;
     }
     .footer-brand {
       font-family: 'Bebas Neue', sans-serif;
       font-size: 1rem;
-      letter-spacing: 0.12em;
-      color: var(--gold);
+      letter-spacing: 0.15em;
+      color: var(--steel);
+    }
+    .footer-tagline {
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 0.25rem;
     }
     .footer-sub {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--text-dim);
-      margin-top: 0.35rem;
-      letter-spacing: 0.08em;
+      margin-top: 0.55rem;
+      letter-spacing: 0.06em;
     }
 
     /* ─── RESPONSIVE ─────────────────────────────────── */
@@ -821,12 +907,16 @@
 
 <!-- ─── HEADER ─────────────────────────────────────────── -->
 <header>
-  <div class="logo">Bar<em>Born</em></div>
+  <div class="logo">
+    <img src="logo.png.png" class="header-logo-img" alt="">BARBORN
+  </div>
   <div class="header-badge">Macro Calculator</div>
 </header>
 
 <!-- ─── HERO ──────────────────────────────────────────── -->
 <section class="hero">
+  <img src="logo.png.png" class="hero-logo" alt="BarBorn">
+  <p class="hero-tagline">Built. Disciplined. Unbreakable.</p>
   <div class="hero-chip">Free Nutrition Tool</div>
   <h1>Fuel Your<em>Potential.</em></h1>
   <p>Enter your stats and get your exact daily calories, macro targets, and a sample day of eating — all built on real science.</p>
@@ -912,8 +1002,8 @@
           <div class="goal-desc">&minus;500 kcal deficit</div>
         </div>
         <div class="goal-card active" id="goal-maintain" onclick="setGoal('maintain')">
-          <div class="goal-arrow" style="color:var(--gold)">&#8596;</div>
-          <span class="goal-name" style="color:var(--gold)">Maintain</span>
+          <div class="goal-arrow" style="color:var(--accent)">&#8596;</div>
+          <span class="goal-name" style="color:var(--accent)">Maintain</span>
           <div class="goal-desc">TDEE calories</div>
         </div>
         <div class="goal-card" id="goal-bulk" onclick="setGoal('bulk')">
@@ -1032,8 +1122,10 @@
 
 <!-- ─── FOOTER ──────────────────────────────────────────── -->
 <footer>
+  <img src="logo.png.png" class="footer-logo" alt="BarBorn">
   <div class="footer-brand">Powered by BarBorn</div>
-  <div class="footer-sub">Build Your Best</div>
+  <div class="footer-tagline">Built. Disciplined. Unbreakable.</div>
+  <div class="footer-sub">Precision nutrition for serious athletes.</div>
 </footer>
 
 <!-- ─── FOOD DATABASE ───────────────────────────────────── -->
@@ -1164,8 +1256,8 @@ function setGoal(v) {
     const arrow = el.querySelector('.goal-arrow');
     const name  = el.querySelector('.goal-name');
     if (g === v) {
-      arrow.style.color = 'var(--gold)';
-      name.style.color  = 'var(--gold)';
+      arrow.style.color = 'var(--accent)';
+      name.style.color  = 'var(--accent)';
     } else {
       arrow.style.color = '';
       name.style.color  = '';
@@ -1247,7 +1339,7 @@ function renderDonut(pG, cG, fG, targetKcal) {
 
   const segs = [
     { pct: p_k / total, color: '#E8920A' },
-    { pct: c_k / total, color: '#D4A017' },
+    { pct: c_k / total, color: '#4a9eff' },
     { pct: f_k / total, color: '#9CA3AF' },
   ];
 
